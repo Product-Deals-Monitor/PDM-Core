@@ -1,69 +1,69 @@
 # PDM-Core
 
-**Product Deals Monitor — public core and documentation**
+**Product Deals Monitor（PDM）— 公共核心与文档**
 
-PDM-Core is the planned public source distribution of the reusable, platform-neutral components of **Product Deals Monitor (PDM)**. PDM is designed to normalize promotion data from reviewed providers, compare observations with durable baselines, identify offer and price changes, and expose structured events for a separate delivery layer.
+PDM-Core 计划作为 **Product Deals Monitor（PDM）** 可复用、平台无关组件的公开源码发行仓库。PDM 的设计目标是：将经过审查的数据来源中的促销信息规范化，与持久化基准进行比较，识别优惠及价格变化，并向独立的通知层提供结构化事件。
 
-> **Status: preliminary repository / pre-release.** This repository currently contains the initial project documentation and license only. The reviewed implementation remains in the private development history and has not yet been imported into this public repository. Do not treat this repository as an executable or production-ready release.
+> **状态：初步仓库 / 预发布阶段。** 本仓库目前只有初步项目文档和许可证。经过评审的实现仍保留在内部研发历史中，尚未导入本公共仓库。请勿将本仓库视为可执行或可用于生产环境的版本。
 
-## Project scope
+## 项目范围
 
-The first product target is Steam game promotions. The core is intended to remain independent of any single storefront's response format.
+项目首期目标是 Steam 游戏促销。核心架构计划保持独立于任何单一商店的响应格式。
 
-The current private review baseline (`0.1.0a5.post1`) contains the following reusable areas:
+当前内部评审基线（`0.1.0a5.post1`）包含以下可复用模块：
 
-- **Domain models:** normalized products, offers, market/currency context, provider identity, and source observations.
-- **Provider boundary:** strict input validation and an explicit allowlist boundary between approved provider inputs and core processing.
-- **Offer processing:** Free-to-Keep baseline comparison, safe source diffs, discount and historical-price predicates, and player-list association primitives.
-- **Promotion lifecycle:** stable event identity and start, ending-soon, and ended stages with conservative evidence handling.
-- **State and delivery contracts:** SQLite-backed state, revision checks, pending stages, handoff records, ACK validation, and baseline recovery.
-- **Offline verification:** synthetic fixtures, schema validation, regression tests, and a guarded local verification runner.
+- **领域模型：** 规范化的商品、优惠、市场/货币上下文、Provider 身份和来源观测记录。
+- **Provider 边界：** 严格的输入校验，以及在获准的数据来源输入与核心处理之间建立显式白名单边界。
+- **优惠处理：** Free-to-Keep 基准比较、安全的数据来源差异比较、折扣与历史价格判定，以及与玩家列表关联的基础能力。
+- **促销生命周期：** 稳定的事件标识，以及开始、结束前提醒、结束等阶段，并采用保守的证据处理方式。
+- **状态与投递约定：** 基于 SQLite 的状态、Revision 校验、待处理阶段、交接记录、ACK 验证和基准恢复。
+- **离线验证：** 合成测试数据、数据结构校验、回归测试，以及受保护的本地验证工具。
 
-These are capabilities in the private review baseline; their presence in the private codebase does not mean that corresponding live data providers are approved or available in this public repository.
+这些能力属于内部评审基线；内部代码中存在某项能力，并不意味着相应实时数据来源已经获准，或已经在本公共仓库中提供。
 
-## Current Steam provider status
+## 当前 Steam 数据来源状态
 
-| Capability | Current status | Meaning |
+| 能力 | 当前状态 | 说明 |
 |---|---|---|
-| SteamDB Free to Keep (A1) | **Blocked** | Automated collection is not enabled under the current project policy. |
-| Public Steam wishlist (A2) | **Pending review** | The existing private wishlist Worker is not a public PDM-Core provider adapter. |
-| Price and historical-price data (A3) | **Pending review** | A source must pass its own permission, coverage, caching, and reliability review. |
-| Official Steam GetOwnedGames (A4) | **Separate local diagnostic only** | The current review baseline includes a gated one-time local diagnostic; it is not a production cloud inventory adapter. |
+| SteamDB Free to Keep（A1） | **Blocked（禁止启用）** | 当前未启用自动采集。 |
+| Steam 公开愿望单（A2） | **Pending review（待审查）** | 现有内部愿望单 Worker 并不是 PDM-Core 的公共 Provider 适配器。 |
+| 价格与历史价格数据（A3） | **Pending review（待审查）** | 每个数据来源都必须单独审查使用许可、覆盖范围、缓存和可靠性。 |
+| Steam 官方 GetOwnedGames（A4） | **仅限独立本地诊断** | 当前评审基线包含受门禁保护的一次性本地诊断；它不是生产云端库存适配器。 |
 
-The current cloud shadow runner uses synthetic fixtures only (`synthetic_only=true`, `network_enabled=false`). Production mode remains closed. A successful synthetic run is not evidence of real Steam coverage or a real promotion.
+当前云端 Shadow 运行器只使用合成测试数据（`synthetic_only=true`、`network_enabled=false`）。生产模式仍保持关闭。一次成功的合成运行不能证明已经覆盖真实 Steam 数据或真实促销。
 
-## Design and safety principles
+## 设计与安全原则
 
-- A failed, blocked, partial, stale, or unverified source is never silently converted into an empty result.
-- An invalid or incomplete observation must not overwrite the last verified baseline.
-- Provider permission is capability-specific: approval for one endpoint or data type does not imply approval for another.
-- Account credentials and personal data do not belong in public source, fixtures, logs, or issue reports.
-- PDM does not implement Steam Families access, QR-login emulation, Cookie or Refresh Token replay, unofficial private-session APIs, or access-control bypasses.
+- 失败、受阻、部分缺失、过期或未经验证的数据来源，不得被静默转换成空结果。
+- 无效或不完整的观测结果不得覆盖最后一次经过验证的基准。
+- 数据来源许可按具体能力分别管理：某个端点或数据类型获准，不代表其他端点或数据类型也获准。
+- 账号凭据和个人数据不得进入公开源码、测试数据、日志或问题报告。
+- PDM 不实现 Steam Families 访问、二维码登录模拟、Cookie 或 Refresh Token 重放、非官方私有会话 API，也不绕过访问控制。
 
-## Planned repository layout
+## 计划中的仓库结构
 
-When the reviewed source package is published, the repository is expected to contain the reusable package, schemas, synthetic examples, tests, and documentation at the repository root. Deployment-specific GitHub Actions, secrets, personal configuration, and runtime state belong in a separate private instance and are intentionally excluded from PDM-Core.
+当经过审查的源码包正式发布时，本仓库计划在根目录包含可复用程序包、数据结构定义、合成示例、测试和文档。部署专用 GitHub Actions、Secrets、个人配置和运行状态应放在独立的私有实例中，并有意从 PDM-Core 中排除。
 
 ```text
 PDM-Core/
-├── pdm/          # Domain models, processing, lifecycle, state contracts
-├── tools/        # Offline verification and developer tools
-├── schemas/      # JSON schemas
-├── examples/     # Synthetic examples only
-├── tests/        # Automated tests
-├── docs/         # Public design and user documentation
+├── pdm/          # 领域模型、处理逻辑、生命周期、状态约定
+├── tools/        # 离线验证与开发工具
+├── schemas/      # JSON 数据结构定义
+├── examples/     # 仅包含合成示例
+├── tests/        # 自动化测试
+├── docs/         # 公开设计与用户文档
 ├── pyproject.toml
 ├── README.md
 └── LICENSE
 ```
 
-**This repository intentionally does not contain production GitHub Actions workflows, personal deployment configuration, credentials, or runtime-state branches.**
+**本仓库有意不包含生产 GitHub Actions 工作流、个人部署配置、凭据或运行状态分支。**
 
-## Requirements and local verification
+## 环境要求与本地验证
 
-The reviewed core targets **Python 3.12 or newer** and uses the Python standard library for its core runtime.
+经过评审的核心目标环境为 **Python 3.12 或更新版本**；核心运行时仅使用 Python 标准库。
 
-After the source package has been published, the intended verification commands are:
+源码包正式发布后，计划使用以下命令进行验证：
 
 ```bash
 python --version
@@ -71,14 +71,14 @@ python -m tools.verify_local --verbose
 python -m unittest discover -s tests -v
 ```
 
-These commands are documented for the upcoming source release; they cannot be run from this documentation-only repository yet.
+以上命令是为即将发布的源码版本准备的说明；目前本仓库只有文档，尚不能在此执行这些命令。
 
-## License
+## 许可证
 
-PDM-Core is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). It allows use, modification, and redistribution only for purposes permitted by that license. **Commercial use is not granted.** Anyone redistributing any part of the software must pass along the license terms or the official license URL, as well as any `Required Notice` lines supplied with the software.
+PDM-Core 采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。该许可证只允许在其规定的非商业用途范围内使用、修改和再分发。**许可证不授予商业使用权。** 再分发任何软件内容时，必须同时向接收者提供许可证条款或官方许可证链接，以及软件提供方附带的所有 `Required Notice`（必需声明）文本行。
 
-This is a source-available noncommercial license, not an OSI-approved open-source license. Please read the complete license before using or redistributing the project.
+这是一种源码可见的非商业许可证，并非 OSI 批准的开源许可证。使用或再分发项目前，请阅读完整许可证。
 
-## Third-party names
+## 第三方名称
 
-PDM is an independent project and is not affiliated with or endorsed by Valve Corporation, Steam, SteamDB, or other providers. All third-party names and trademarks belong to their respective owners.
+PDM 是一个独立项目，与 Valve Corporation、Steam、SteamDB 或其他 Provider 均无关联，也未获得其认可。所有第三方名称和商标均归其各自所有者所有。
