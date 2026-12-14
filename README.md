@@ -27,7 +27,7 @@ PDM-Core 计划作为 **Product Deals Monitor（PDM）** 可复用、平台无�
 |---|---|---|
 | SteamDB Free to Keep（A1） | **Blocked（禁止启用）** | 当前未启用自动采集。 |
 | Steam 公开愿望单（A2） | **Pending review（待审查）** | 现有内部愿望单 Worker 并不是 PDM-Core 的公共 Provider 适配器。 |
-| 价格与历史价格数据（A3） | **Pending review（待审查）** | 每个数据来源都必须单独审查使用许可、覆盖范围、缓存和可靠性。 |
+| 价格与历史价格数据（A3） | **Pending review（待审查）** | ITAD 价格 API 仍待审查；本仓库无可运行适配器。参见[条款与配置指南](docs/providers/ITAD_PRICE_API_USER_GUIDE.md)。 |
 | Steam 官方 GetOwnedGames（A4） | **仅限独立本地诊断** | 当前评审基线包含受门禁保护的一次性本地诊断；它不是生产云端库存适配器。 |
 
 当前云端 Shadow 运行器只使用合成测试数据（`synthetic_only=true`、`network_enabled=false`）。生产模式仍保持关闭。一次成功的合成运行不能证明已经覆盖真实 Steam 数据或真实促销。
